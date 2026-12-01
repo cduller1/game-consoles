@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 public class Registry : IListed
 {
@@ -123,6 +124,23 @@ public class Registry : IListed
         _items.AddRange(loaded);
     }
 
+    public int Import(string path)
+{
+    string json = File.ReadAllText(path);
+
+    List<string> names =
+        JsonSerializer.Deserialize<List<string>>(json)
+        ?? new List<string>();
+
+    int before = Count;
+
+    foreach (string name in names)
+    {
+        Add(NewItem(name));
+    }
+
+    return Count - before;
+}
     public List<string> WithDetails(ProjectContext db)
     {
         return db.GameConsoles

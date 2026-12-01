@@ -217,6 +217,8 @@ while (running)
                     registry.NewDetail("Halo Infinite"));
             }
 
+            RegistryDesk.Import(registry);
+
             registry.Save(db);
 
             Console.WriteLine();
