@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 public class Registry : IListed
 {
@@ -108,6 +109,7 @@ public class Registry : IListed
     public void Load(ProjectContext db)
     {
         List<GameConsole> loaded = db.GameConsoles
+            .Include(item => item.Games)
             .OrderBy(item => item.Id)
             .ToList();
 

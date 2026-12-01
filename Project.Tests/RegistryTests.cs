@@ -166,7 +166,6 @@ public class RegistryTests
         Assert.Equal(1, reopened.Count);
         Assert.Null(reopened.Find("PlayStation"));
     }
-}
 
 [Fact]
 public void Week12_DetailsComeBack()
@@ -190,4 +189,5 @@ public void Week12_DetailsComeBack()
     reopened.Load(new ProjectContext(options));
 
     Assert.Equal(2, reopened.Find("Xbox")!.Games.Count);
+    }
 }
