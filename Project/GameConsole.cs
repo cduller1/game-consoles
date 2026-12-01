@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 public class GameConsole : IListed
 {
@@ -7,6 +8,8 @@ public class GameConsole : IListed
     public string Name { get; private set; }
 
     public int TimesVisited { get; private set; }
+
+    public List<Game> Games { get; private set; } = new List<Game>();
 
     public GameConsole(string name)
     {

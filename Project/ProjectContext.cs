@@ -5,6 +5,8 @@ public class ProjectContext : DbContext
 {
     public DbSet<GameConsole> GameConsoles { get; set; }
 
+    public DbSet<Game> Games { get; set; }
+
     public ProjectContext()
     {
     }

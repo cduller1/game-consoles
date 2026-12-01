@@ -10,6 +10,8 @@ public class Registry : IListed
 
     public GameConsole NewItem(string name) => new GameConsole(name);
 
+    public Game NewDetail(string name) => new Game(name);
+
     public void Add(GameConsole item)
     {
         if (Find(item.Name) != null)

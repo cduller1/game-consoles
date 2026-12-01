@@ -20,6 +20,28 @@ namespace Project.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Game", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GameConsoleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameConsoleId");
+
+                    b.ToTable("Games");
+                });
+
             modelBuilder.Entity("GameConsole", b =>
                 {
                     b.Property<int>("Id")
@@ -38,6 +60,20 @@ namespace Project.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("GameConsoles");
+                });
+
+            modelBuilder.Entity("Game", b =>
+                {
+                    b.HasOne("GameConsole", null)
+                        .WithMany("Games")
+                        .HasForeignKey("GameConsoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameConsole", b =>
+                {
+                    b.Navigation("Games");
                 });
 #pragma warning restore 612, 618
         }
