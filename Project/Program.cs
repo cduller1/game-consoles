@@ -1,5 +1,14 @@
-﻿var registry = new Registry();
+﻿using Microsoft.EntityFrameworkCore;
+
+var registry = new Registry();
 ProjectContext db = new ProjectContext();
+
+if (!db.Database.CanConnect())
+{
+    Console.WriteLine("The program can't reach its database, so it stopped here.");
+    Console.WriteLine("Check your network and your connection string, then run it again.");
+    return;
+}
 
 registry.Add(registry.NewItem("Xbox One"));
 registry.Add(registry.NewItem("PlayStation 5"));
@@ -152,27 +161,7 @@ while (running)
 
         case "4":
 
-            Console.ForegroundColor = ConsoleColor.Magenta;
-            Console.Write("Remove console: ");
-            Console.ResetColor();
-
-            string? removeName = Console.ReadLine();
-
-            if (!string.IsNullOrWhiteSpace(removeName))
-            {
-                if (registry.Remove(removeName))
-                {
-                    Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine("Console removed.");
-                }
-                else
-                {
-                    Console.ForegroundColor = ConsoleColor.Yellow;
-                    Console.WriteLine("Console not found.");
-                }
-
-                Console.ResetColor();
-            }
+            RegistryDesk.Remove(registry);
 
             break;
 
@@ -219,7 +208,18 @@ while (running)
 
             RegistryDesk.Import(registry);
 
-            registry.Save(db);
+            try
+            {
+                registry.Save(db);
+            }
+            catch (DbUpdateException)
+            {
+                Console.WriteLine(
+                    "A record this run was holding has gone from its table, so nothing was saved.");
+                Console.WriteLine(
+                    "Run the program again to pick up from what's there.");
+                return;
+            }
 
             Console.WriteLine();
 
