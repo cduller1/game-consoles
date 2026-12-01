@@ -2,6 +2,10 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using System.IO;
+using System.Linq;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Project.Migrations;
 
 public class RegistryTests
 {
@@ -209,5 +213,17 @@ public void Week13_ABadFileAddsNothing()
         () => registry.Import(path));
 
     Assert.Equal(0, registry.Count);
+}
+
+[Fact]
+public void Week14_TheOldRecordsGetThreeStars()
+{
+    Migration migration = new EveryRecordGetsStars();
+
+    AddColumnOperation stars = migration.UpOperations
+        .OfType<AddColumnOperation>()
+        .Single(op => op.Name == "Stars");
+
+    Assert.Equal(3, stars.DefaultValue);
 }
 }
