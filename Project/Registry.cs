@@ -122,4 +122,13 @@ public class Registry : IListed
 
         _items.AddRange(loaded);
     }
+
+    public List<string> WithDetails(ProjectContext db)
+    {
+        return db.GameConsoles
+            .Where(item => item.Games.Any())
+            .OrderBy(item => item.Name)
+            .Select(item => item.Name)
+            .ToList();
+    }
 }

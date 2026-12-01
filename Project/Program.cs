@@ -58,6 +58,8 @@ if (withDetails != null)
 
 registry.Save(db);
 
+Console.WriteLine($"With details: {string.Join(", ", registry.WithDetails(db))}");
+
 Console.WriteLine($"{registry.Count} on file, saved to the database.");
 
 Console.WriteLine();
