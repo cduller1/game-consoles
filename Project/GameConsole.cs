@@ -13,6 +13,8 @@ public class GameConsole : IListed
 
     public DateTime? Added { get; private set; }
 
+    public int Stars { get; set; } = 3;
+
     public GameConsole(string name)
     {
         Name = name;
@@ -46,5 +48,5 @@ public class GameConsole : IListed
     public string Kind => "GAMECONSOLE";
 
     public string Line() =>
-        $"{Name} - visited {TimesVisited}x - added {AddedOn()}";
+        $"{Name} - visited {TimesVisited}x - added {AddedOn()}, {Stars} stars";
 }

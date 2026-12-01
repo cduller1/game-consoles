@@ -58,6 +58,9 @@ namespace Project.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Stars")
+                        .HasColumnType("int");
+
                     b.Property<int>("TimesVisited")
                         .HasColumnType("int");
 
