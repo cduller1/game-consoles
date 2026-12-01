@@ -1,6 +1,14 @@
-﻿var registry = new Registry();
+﻿using Microsoft.EntityFrameworkCore;
 
+var registry = new Registry();
 ProjectContext db = new ProjectContext();
+
+if (!db.Database.CanConnect())
+{
+    Console.WriteLine("The program can't reach its database, so it stopped here.");
+    Console.WriteLine("Check your network and your connection string, then run it again.");
+    return;
+}
 
 registry.Add(registry.NewItem("Xbox One"));
 registry.Add(registry.NewItem("PlayStation 5"));
@@ -8,81 +16,234 @@ registry.Add(registry.NewItem("Nintendo Switch"));
 
 registry.Load(db);
 
-Console.WriteLine(Registry.Topic);
-Console.WriteLine($"{registry.Count} on file.");
-Console.WriteLine();
+bool running = true;
 
-GameConsole? known = registry.Find("PlayStation 5");
-if (known == null)
+while (running)
 {
-    Console.WriteLine("Nothing on file by that name.");
-}
-else
-{
-    known.Visit();
-    Console.WriteLine($"{known.Name} - visited {known.TimesVisited}x");
-}
+    Console.Clear();
 
-GameConsole? missing = registry.Find("something I never added");
-Console.WriteLine(missing == null
-    ? "Nothing on file by that name."
-    : "...found something that shouldn't be there.");
+    Console.BackgroundColor = ConsoleColor.Black;
 
-Console.WriteLine();
-Console.Write("Take one off the books (Enter to skip): ");
-string? name = Console.ReadLine();
+    Console.ForegroundColor = ConsoleColor.Magenta;
+    Console.WriteLine("╔══════════════════════════════════════════════╗");
 
-if (!string.IsNullOrWhiteSpace(name))
-{
-    Console.WriteLine(registry.Remove(name)
-        ? "Removed."
-        : "Nothing by that name.");
-}
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("║          GAME CONSOLE REGISTRY 🎮           ║");
 
-Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.Magenta;
+    Console.WriteLine("╚══════════════════════════════════════════════╝");
 
-foreach (GameConsole item in registry.All())
-{
-    Console.WriteLine(item.Name);
-}
+    Console.ResetColor();
 
-Console.WriteLine($"{registry.Count} on file.");
+    Console.WriteLine();
 
-GameConsole? withDetails = registry.Find("Xbox One");
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("1. View All Consoles");
 
-if (withDetails != null)
-{
-    withDetails.Games.Add(registry.NewDetail("Halo Infinite"));
-    Console.WriteLine($"{withDetails.Games.Count} details on file for that record.");
-}
+    Console.ForegroundColor = ConsoleColor.Magenta;
+    Console.WriteLine("2. Search Consoles");
 
-registry.Save(db);
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("3. Visit a Console");
 
-Console.WriteLine($"With details: {string.Join(", ", registry.WithDetails(db))}");
+    Console.ForegroundColor = ConsoleColor.Magenta;
+    Console.WriteLine("4. Remove a Console");
 
-Console.WriteLine($"{registry.Count} on file, saved to the database.");
+    Console.ForegroundColor = ConsoleColor.Cyan;
+    Console.WriteLine("5. View Sorted Consoles");
 
-Console.WriteLine();
-Console.Write("Search (a word, or Enter to skip): ");
+    Console.ForegroundColor = ConsoleColor.Magenta;
+    Console.WriteLine("6. Show Consoles With Games");
 
-string? term = Console.ReadLine();
+    Console.ForegroundColor = ConsoleColor.Yellow;
+    Console.WriteLine("7. Save and Exit");
 
-if (!string.IsNullOrWhiteSpace(term))
-{
-    var found = registry.Matching(term.Trim());
+    Console.ResetColor();
 
-    Console.WriteLine(found.Count == 0
-        ? $"  Nothing on file with \"{term.Trim()}\" in it."
-        : $"  {found.Count} on file with \"{term.Trim()}\" in it.");
-}
+    Console.WriteLine();
+    Console.Write("Choice: ");
 
-Console.WriteLine();
-Console.WriteLine($"On the books, as they arrived: {string.Join(", ", registry.Names())}");
+    string? choice = Console.ReadLine();
 
-Console.WriteLine();
-Console.WriteLine("In order:");
+    Console.Clear();
 
-foreach (var record in registry.Sorted())
-{
-    Console.WriteLine($"  {record.Name}");
+    switch (choice)
+    {
+        case "1":
+
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.WriteLine("══════════════════════════════════════════════");
+            Console.WriteLine("        ALL CONSOLES");
+            Console.WriteLine("══════════════════════════════════════════════");
+            Console.ResetColor();
+
+            Console.WriteLine();
+
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.WriteLine($"{"Console",-25} {"Visits",-10} {"Games"}");
+            Console.ResetColor();
+
+            foreach (GameConsole console in registry.All())
+            {
+                Console.WriteLine(
+                    $"{console.Name,-25} {console.TimesVisited,-10} {console.Games.Count}");
+            }
+
+            break;
+
+        case "2":
+
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.Write("Search: ");
+            Console.ResetColor();
+
+            string? term = Console.ReadLine();
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                var found = registry.Matching(term);
+
+                Console.WriteLine();
+
+                if (found.Count == 0)
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("No matching consoles found.");
+                    Console.ResetColor();
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Cyan;
+
+                    foreach (var item in found)
+                    {
+                        Console.WriteLine(item.Name);
+                    }
+
+                    Console.ResetColor();
+                }
+            }
+
+            break;
+
+        case "3":
+
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.Write("Console name: ");
+            Console.ResetColor();
+
+            string? visitName = Console.ReadLine();
+
+            if (!string.IsNullOrWhiteSpace(visitName))
+            {
+                GameConsole? console = registry.Find(visitName);
+
+                if (console == null)
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("Console not found.");
+                    Console.ResetColor();
+                }
+                else
+                {
+                    console.Visit();
+
+                    Console.ForegroundColor = ConsoleColor.Green;
+
+                    Console.WriteLine(
+                        $"{console.Name} has now been visited {console.TimesVisited} time(s).");
+
+                    Console.ResetColor();
+                }
+            }
+
+            break;
+
+        case "4":
+
+            RegistryDesk.Remove(registry);
+
+            break;
+
+        case "5":
+
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.WriteLine("🌴 SORTED CONSOLES 🌴");
+            Console.ResetColor();
+
+            Console.WriteLine();
+
+            foreach (var item in registry.Sorted())
+            {
+                Console.WriteLine(item.Name);
+            }
+
+            break;
+
+        case "6":
+
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.WriteLine("🎮 CONSOLES WITH GAMES 🎮");
+            Console.ResetColor();
+
+            Console.WriteLine();
+
+            foreach (string name in registry.WithDetails(db))
+            {
+                Console.WriteLine(name);
+            }
+
+            break;
+
+        case "7":
+
+            GameConsole? xbox = registry.Find("Xbox One");
+
+            if (xbox != null &&
+                !xbox.Games.Any(g => g.Name == "Halo Infinite"))
+            {
+                xbox.Games.Add(
+                    registry.NewDetail("Halo Infinite"));
+            }
+
+            RegistryDesk.Import(registry);
+
+            try
+            {
+                registry.Save(db);
+            }
+            catch (DbUpdateException)
+            {
+                Console.WriteLine(
+                    "A record this run was holding has gone from its table, so nothing was saved.");
+                Console.WriteLine(
+                    "Run the program again to pick up from what's there.");
+                return;
+            }
+
+            Console.WriteLine();
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.WriteLine("Data saved successfully.");
+            Console.WriteLine("Goodbye!");
+            Console.ResetColor();
+
+            running = false;
+            continue;
+
+        default:
+
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Invalid choice.");
+            Console.ResetColor();
+
+            break;
+    }
+
+    Console.WriteLine();
+    Console.ForegroundColor = ConsoleColor.DarkGray;
+    Console.WriteLine("Press ENTER to continue...");
+    Console.ResetColor();
+
+    Console.ReadLine();
 }

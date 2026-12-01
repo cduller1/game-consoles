@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using System.IO;
 
 public class RegistryTests
 {
@@ -190,4 +191,23 @@ public void Week12_DetailsComeBack()
 
     Assert.Equal(2, reopened.Find("Xbox")!.Games.Count);
     }
+
+[Fact]
+public void Week13_ABadFileAddsNothing()
+{
+    string path = Path.Combine(
+        Path.GetTempPath(),
+        Guid.NewGuid() + ".json");
+
+    File.WriteAllText(
+        path,
+        """[ "Xbox", "" ]""");
+
+    Registry registry = new Registry();
+
+    Assert.Throws<InvalidDataException>(
+        () => registry.Import(path));
+
+    Assert.Equal(0, registry.Count);
+}
 }

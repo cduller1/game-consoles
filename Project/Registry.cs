@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
 public class Registry : IListed
@@ -130,5 +132,32 @@ public class Registry : IListed
             .OrderBy(item => item.Name)
             .Select(item => item.Name)
             .ToList();
+    }
+
+    public int Import(string path)
+    {
+        string json = File.ReadAllText(path);
+
+        List<string> names =
+            JsonSerializer.Deserialize<List<string>>(json)
+            ?? new List<string>();
+
+        foreach (string name in names)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new InvalidDataException(
+                    "The file has a blank name in it.");
+            }
+        }
+
+        int before = Count;
+
+        foreach (string name in names)
+        {
+            Add(NewItem(name));
+        }
+
+        return Count - before;
     }
 }
