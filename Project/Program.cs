@@ -48,7 +48,17 @@ foreach (GameConsole item in registry.All())
 
 Console.WriteLine($"{registry.Count} on file.");
 
+GameConsole? withDetails = registry.Find("Xbox One");
+
+if (withDetails != null)
+{
+    withDetails.Games.Add(registry.NewDetail("Halo Infinite"));
+    Console.WriteLine($"{withDetails.Games.Count} details on file for that record.");
+}
+
 registry.Save(db);
+
+Console.WriteLine($"With details: {string.Join(", ", registry.WithDetails(db))}");
 
 Console.WriteLine($"{registry.Count} on file, saved to the database.");
 

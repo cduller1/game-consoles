@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 public class Registry : IListed
 {
@@ -9,6 +10,8 @@ public class Registry : IListed
     public static string Topic => "This project is about managing a collection of game consoles.";
 
     public GameConsole NewItem(string name) => new GameConsole(name);
+
+    public Game NewDetail(string name) => new Game(name);
 
     public void Add(GameConsole item)
     {
@@ -106,6 +109,7 @@ public class Registry : IListed
     public void Load(ProjectContext db)
     {
         List<GameConsole> loaded = db.GameConsoles
+            .Include(item => item.Games)
             .OrderBy(item => item.Id)
             .ToList();
 
@@ -117,5 +121,14 @@ public class Registry : IListed
         _items.Clear();
 
         _items.AddRange(loaded);
+    }
+
+    public List<string> WithDetails(ProjectContext db)
+    {
+        return db.GameConsoles
+            .Where(item => item.Games.Any())
+            .OrderBy(item => item.Name)
+            .Select(item => item.Name)
+            .ToList();
     }
 }

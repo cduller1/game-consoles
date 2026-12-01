@@ -166,4 +166,28 @@ public class RegistryTests
         Assert.Equal(1, reopened.Count);
         Assert.Null(reopened.Find("PlayStation"));
     }
+
+[Fact]
+public void Week12_DetailsComeBack()
+{
+    DbContextOptions<ProjectContext> options = new DbContextOptionsBuilder<ProjectContext>()
+        .UseInMemoryDatabase(Guid.NewGuid().ToString())
+        .Options;
+
+    Registry registry = new Registry();
+
+    GameConsole console = registry.NewItem("Xbox");
+
+    console.Games.Add(registry.NewDetail("Halo Infinite"));
+    console.Games.Add(registry.NewDetail("Forza Horizon"));
+
+    registry.Add(console);
+
+    registry.Save(new ProjectContext(options));
+
+    Registry reopened = new Registry();
+    reopened.Load(new ProjectContext(options));
+
+    Assert.Equal(2, reopened.Find("Xbox")!.Games.Count);
+    }
 }
